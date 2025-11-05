@@ -158,6 +158,28 @@
       }
     }
     
+    @keyframes popupSlideIn {
+      from {
+        transform: scale(0.8) translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes popupSlideOut {
+      from {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: scale(0.8) translateY(-20px);
+        opacity: 0;
+      }
+    }
+    
     .payment-method {
       transition: all 0.3s ease;
       border: 2px solid transparent;
@@ -413,7 +435,7 @@
         </div>
        </div>
       </div>
-      <div class="flex space-x-4"><button onclick="backToPlans()" class="flex-1 py-4 px-6 border-2 border-white border-opacity-30 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-10 transition-colors"> Back to Plans </button> <button id="confirm-payment-btn" onclick="processPayment()" disabled class="flex-1 py-4 px-6 btn-gradient rounded-xl font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"> Complete Purchase </button>
+      <div class="flex space-x-4"><button onclick="backToPlans()" class="flex-1 py-4 px-6 border-2 border-white border-opacity-30 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-10 transition-colors"> Back to Plans </button> <button id="confirm-payment-btn" onclick="processPayment()" class="flex-1 py-4 px-6 btn-gradient rounded-xl font-semibold text-white"> Complete Purchase </button>
       </div>
      </div>
     </div>
@@ -1029,10 +1051,6 @@
       
       if (method === 'mobile') {
         document.getElementById('mobile-money-details').classList.remove('hidden');
-        // Don't enable confirm button until all mobile money details are filled
-        updateConfirmButtonState();
-      } else {
-        document.getElementById('confirm-payment-btn').disabled = false;
       }
     }
     
@@ -1040,19 +1058,6 @@
       selectedNetwork = network;
       document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
       document.getElementById(`network-${network}`).classList.add('selected');
-      updateConfirmButtonState();
-    }
-    
-    function updateConfirmButtonState() {
-      const phoneNumber = document.getElementById('phone-number').value.trim();
-      const hasValidPhone = phoneNumber.length >= 10;
-      const hasNetwork = selectedNetwork !== null;
-      
-      if (selectedPaymentMethod === 'mobile') {
-        document.getElementById('confirm-payment-btn').disabled = !(hasValidPhone && hasNetwork);
-      } else {
-        document.getElementById('confirm-payment-btn').disabled = false;
-      }
     }
 
     function backToPlans() {
@@ -1067,12 +1072,45 @@
       document.getElementById('mobile-money-details').classList.add('hidden');
       document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
       document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
-      document.getElementById('confirm-payment-btn').disabled = true;
       
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function processPayment() {
+      // Validate payment method selection
+      if (!selectedPaymentMethod) {
+        showErrorPopup('Payment Method Required', 'Please select a payment method to continue.');
+        return;
+      }
+
+      // Validate mobile money details if mobile payment is selected
+      if (selectedPaymentMethod === 'mobile') {
+        const phoneNumber = document.getElementById('phone-number').value.trim();
+        
+        if (!phoneNumber) {
+          showErrorPopup('Phone Number Required', 'Please enter your phone number for mobile money payment.');
+          document.getElementById('phone-number').focus();
+          return;
+        }
+        
+        if (phoneNumber.length < 10) {
+          showErrorPopup('Invalid Phone Number', 'Please enter a valid 10-digit phone number (e.g., 0712345678).');
+          document.getElementById('phone-number').focus();
+          return;
+        }
+        
+        if (!phoneNumber.match(/^0[17]\d{8}$/)) {
+          showErrorPopup('Invalid Phone Format', 'Phone number must start with 07 or 01 and be 10 digits long.');
+          document.getElementById('phone-number').focus();
+          return;
+        }
+        
+        if (!selectedNetwork) {
+          showErrorPopup('Network Required', 'Please select your mobile network (Safaricom or Airtel).');
+          return;
+        }
+      }
+
       const button = document.getElementById('confirm-payment-btn');
       button.disabled = true;
       button.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...';
@@ -1093,7 +1131,7 @@
       if (result.isOk) {
         showSuccess();
       } else {
-        showToast('Payment processing failed. Please try again.', 'error');
+        showErrorPopup('Payment Failed', 'Payment processing failed. Please try again or contact support.');
         button.disabled = false;
         button.textContent = 'Complete Purchase';
       }
@@ -1271,6 +1309,73 @@
       }, 4000);
     }
 
+    function showErrorPopup(title, message) {
+      // Create overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+      overlay.style.backdropFilter = 'blur(4px)';
+      
+      // Create popup
+      const popup = document.createElement('div');
+      popup.className = 'bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden';
+      popup.style.animation = 'popupSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      
+      popup.innerHTML = `
+        <div class="bg-gradient-to-r from-red-500 to-red-600 p-6 text-white">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold">${title}</h3>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="text-gray-700 text-lg leading-relaxed mb-6">${message}</p>
+          <div class="flex justify-end">
+            <button onclick="closeErrorPopup()" class="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50">
+              Got it
+            </button>
+          </div>
+        </div>
+      `;
+      
+      overlay.appendChild(popup);
+      document.body.appendChild(overlay);
+      
+      // Close on overlay click
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeErrorPopup();
+        }
+      });
+      
+      // Close on escape key
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          closeErrorPopup();
+          document.removeEventListener('keydown', handleEscape);
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+      
+      // Store reference for closing
+      window.currentErrorPopup = overlay;
+    }
+
+    function closeErrorPopup() {
+      if (window.currentErrorPopup) {
+        window.currentErrorPopup.style.animation = 'popupSlideOut 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        setTimeout(() => {
+          if (window.currentErrorPopup && window.currentErrorPopup.parentNode) {
+            window.currentErrorPopup.parentNode.removeChild(window.currentErrorPopup);
+          }
+          window.currentErrorPopup = null;
+        }, 300);
+      }
+    }
+
     async function onConfigChange(config) {
       document.getElementById('business-name').textContent = config.business_name || defaultConfig.business_name;
       document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
@@ -1347,10 +1452,9 @@
         phoneInput.addEventListener('input', function(e) {
           // Only allow numbers and limit to 10 digits
           e.target.value = e.target.value.replace(/\D/g, '').substring(0, 10);
-          updateConfirmButtonState();
         });
       }
     });
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f3b8034c7e447',t:'MTc2MjM3NTkyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f65e2e606e447',t:'MTc2MjM3NzY1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
