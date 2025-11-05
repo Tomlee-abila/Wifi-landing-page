@@ -335,35 +335,39 @@
            Pay with your mobile wallet
           </div>
          </div>
-        </div></button> <button onclick="selectPaymentMethod('paypal')" class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-10 hover:bg-opacity-20 transition-all">
+        </div></button>
+       <div class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-5 opacity-50 cursor-not-allowed">
         <div class="flex items-center space-x-4">
-         <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+         <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           </svg>
          </div>
          <div>
-          <div class="font-semibold text-white text-lg">
+          <div class="font-semibold text-gray-400 text-lg">
            PayPal
           </div>
-          <div class="text-indigo-200">
-           Secure online payment
+          <div class="text-gray-500 text-sm">
+           Currently unavailable
           </div>
          </div>
-        </div></button> <button onclick="selectPaymentMethod('card')" class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-10 hover:bg-opacity-20 transition-all">
+        </div>
+       </div>
+       <div class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-5 opacity-50 cursor-not-allowed">
         <div class="flex items-center space-x-4">
-         <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+         <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           </svg>
          </div>
          <div>
-          <div class="font-semibold text-white text-lg">
+          <div class="font-semibold text-gray-400 text-lg">
            Credit/Debit Card
           </div>
-          <div class="text-indigo-200">
-           Visa, Mastercard, etc.
+          <div class="text-gray-500 text-sm">
+           Currently unavailable
           </div>
          </div>
-        </div></button>
+        </div>
+       </div>
       </div>
       <div class="flex space-x-4"><button onclick="backToPlans()" class="flex-1 py-4 px-6 border-2 border-white border-opacity-30 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-10 transition-colors"> Back to Plans </button> <button id="confirm-payment-btn" onclick="processPayment()" disabled class="flex-1 py-4 px-6 btn-gradient rounded-xl font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"> Complete Purchase </button>
       </div>
@@ -1255,5 +1259,5 @@
       }
     });
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f14cde5ec8a5f',t:'MTc2MjM3NDMzNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f1eb3275d8a5f',t:'MTc2MjM3NDc0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
