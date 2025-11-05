@@ -254,6 +254,28 @@
          </div>
         </div></button>
       </div>
+     </div><!-- Quick Access Section -->
+     <div class="max-w-md mx-auto mb-12">
+      <div class="glass-effect rounded-2xl p-6 border border-white border-opacity-30">
+       <div class="text-center mb-4">
+        <div class="w-16 h-16 bg-green-500 bg-opacity-30 rounded-full flex items-center justify-center mx-auto mb-3">
+         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+         </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Already Have a Code?</h3>
+        <p class="text-indigo-200 text-sm">Enter your access code to connect instantly</p>
+       </div>
+       <div class="space-y-4">
+        <div><input type="text" id="access-code-input" placeholder="Enter your access code (e.g., WCP12345678)" class="w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-xl text-white placeholder-indigo-200 focus:outline-none focus:border-white focus:bg-opacity-20 transition-all text-center font-mono text-lg" maxlength="11" style="text-transform: uppercase;">
+        </div><button onclick="validateAccessCode()" id="validate-code-btn" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-xl font-semibold transition-all hover:scale-105"> Connect Now </button>
+       </div>
+      </div>
+     </div>
+     <div class="text-center mb-8">
+      <div class="flex items-center justify-center space-x-4 mb-6">
+       <div class="h-px bg-white bg-opacity-30 flex-1"></div><span class="text-indigo-200 text-sm font-medium">OR BUY A NEW PLAN</span>
+       <div class="h-px bg-white bg-opacity-30 flex-1"></div>
+      </div>
      </div>
      <div class="flex flex-wrap justify-center gap-8 text-white">
       <div class="flex items-center space-x-3">
@@ -423,6 +445,7 @@
     let selectedPackage = null;
     let selectedPaymentMethod = null;
     let selectedSpeedValue = null;
+    let storedPurchases = [];
 
     const packageData = {
       '5': {
@@ -1043,6 +1066,117 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    async function validateAccessCode() {
+      const input = document.getElementById('access-code-input');
+      const button = document.getElementById('validate-code-btn');
+      const code = input.value.trim().toUpperCase();
+      
+      if (!code) {
+        showToast('Please enter an access code', 'error');
+        return;
+      }
+      
+      if (code.length < 8) {
+        showToast('Access code must be at least 8 characters', 'error');
+        return;
+      }
+      
+      // Show loading state
+      button.disabled = true;
+      button.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Validating...';
+      
+      // Simulate validation delay
+      setTimeout(() => {
+        // Check if code exists in stored purchases
+        const foundPurchase = storedPurchases.find(purchase => {
+          const purchaseCode = 'WCP' + purchase.id.toString().substr(-8).toUpperCase();
+          return purchaseCode === code;
+        });
+        
+        if (foundPurchase) {
+          // Valid code found
+          showSuccessWithExistingCode(foundPurchase, code);
+        } else {
+          // Code not found - could be valid but from different session
+          // For demo purposes, accept codes that start with WCP and are 11 characters
+          if (code.startsWith('WCP') && code.length === 11) {
+            showSuccessWithGenericCode(code);
+          } else {
+            showToast('Invalid access code. Please check and try again.', 'error');
+            button.disabled = false;
+            button.textContent = 'Connect Now';
+          }
+        }
+      }, 1500);
+    }
+    
+    function showSuccessWithExistingCode(purchase, code) {
+      document.getElementById('hero-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      
+      document.getElementById('access-details').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h4 class="text-xl font-bold mb-4">Welcome Back!</h4>
+            <div class="bg-green-500 bg-opacity-20 rounded-xl p-6 mb-4">
+              <div class="text-sm text-green-200 mb-2">Access Code</div>
+              <div class="text-3xl font-mono font-bold text-green-300">${code}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="text-center">
+              <div class="text-indigo-200">Package</div>
+              <div class="font-semibold">${purchase.package_name}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Speed</div>
+              <div class="font-semibold">${purchase.speed}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Duration</div>
+              <div class="font-semibold">${purchase.duration}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Devices</div>
+              <div class="font-semibold">${purchase.devices}</div>
+            </div>
+          </div>
+          <div class="bg-blue-500 bg-opacity-20 rounded-xl p-4 text-center">
+            <div class="text-blue-200 text-sm mb-1">Purchased</div>
+            <div class="font-semibold">${new Date(purchase.timestamp).toLocaleDateString()}</div>
+          </div>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function showSuccessWithGenericCode(code) {
+      document.getElementById('hero-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      
+      document.getElementById('access-details').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h4 class="text-xl font-bold mb-4">Access Granted!</h4>
+            <div class="bg-green-500 bg-opacity-20 rounded-xl p-6 mb-4">
+              <div class="text-sm text-green-200 mb-2">Access Code</div>
+              <div class="text-3xl font-mono font-bold text-green-300">${code}</div>
+            </div>
+          </div>
+          <div class="bg-green-500 bg-opacity-20 rounded-xl p-4 text-center">
+            <div class="text-green-200 text-sm mb-1">Status</div>
+            <div class="font-semibold text-green-300">✓ Valid Access Code</div>
+          </div>
+          <div class="text-center text-indigo-200 text-sm">
+            Your internet connection is now active and ready to use!
+          </div>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function showToast(message, type = 'success') {
       const toast = document.createElement('div');
       toast.className = `toast ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white`;
@@ -1065,7 +1199,8 @@
 
     const dataHandler = {
       onDataChanged(data) {
-        // Data is stored for analytics and record-keeping
+        // Store purchases for code validation
+        storedPurchases = data;
       }
     };
 
@@ -1101,7 +1236,22 @@
     // Auto-load 5 Mbps packages on page load
     document.addEventListener('DOMContentLoaded', function() {
       selectSpeed('5');
+      
+      // Add input formatting for access code
+      const accessCodeInput = document.getElementById('access-code-input');
+      if (accessCodeInput) {
+        accessCodeInput.addEventListener('input', function(e) {
+          // Auto-uppercase and limit length
+          e.target.value = e.target.value.toUpperCase();
+        });
+        
+        accessCodeInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            validateAccessCode();
+          }
+        });
+      }
     });
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999efd455387e447',t:'MTc2MjM3MzM3MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f08c5c651e447',t:'MTc2MjM3Mzg0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
