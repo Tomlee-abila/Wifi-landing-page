@@ -186,6 +186,20 @@
     .speed-selector:hover {
       transform: translateY(-4px);
     }
+    
+    .network-option {
+      transition: all 0.3s ease;
+    }
+    
+    .network-option.selected {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+    
+    .network-option:hover {
+      transform: translateY(-2px);
+    }
   </style>
   <style>@view-transition { navigation: auto; }</style>
  </head>
@@ -321,8 +335,9 @@
        <div id="order-summary" class="space-y-3 text-white"></div>
       </div>
       <div class="space-y-4 mb-8">
-       <h4 class="text-lg font-semibold text-white mb-4">Select Payment Method</h4><button onclick="selectPaymentMethod('mobile')" class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-10 hover:bg-opacity-20 transition-all">
-        <div class="flex items-center space-x-4">
+       <h4 class="text-lg font-semibold text-white mb-4">Select Payment Method</h4>
+       <div onclick="selectPaymentMethod('mobile')" class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-10 hover:bg-opacity-20 transition-all cursor-pointer">
+        <div class="flex items-center space-x-4 mb-4">
          <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
@@ -335,7 +350,36 @@
            Pay with your mobile wallet
           </div>
          </div>
-        </div></button>
+        </div>
+        <div id="mobile-money-details" class="hidden space-y-4">
+         <div><label for="phone-number" class="block text-sm font-medium text-white mb-2">Phone Number</label> <input type="tel" id="phone-number" placeholder="0712345678" class="w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-xl text-white placeholder-indigo-200 focus:outline-none focus:border-white focus:bg-opacity-20 transition-all" maxlength="10">
+         </div>
+         <div><label class="block text-sm font-medium text-white mb-3">Select Network</label>
+          <div class="grid grid-cols-2 gap-3"><button type="button" onclick="selectNetwork('safaricom')" id="network-safaricom" class="network-option p-4 border-2 border-white border-opacity-30 rounded-xl hover:border-opacity-60 transition-all">
+            <div class="text-center">
+             <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2"><span class="text-white font-bold text-sm">M</span>
+             </div>
+             <div class="text-white font-semibold text-sm">
+              Safaricom
+             </div>
+             <div class="text-indigo-200 text-xs">
+              M-Pesa
+             </div>
+            </div></button> <button type="button" onclick="selectNetwork('airtel')" id="network-airtel" class="network-option p-4 border-2 border-white border-opacity-30 rounded-xl hover:border-opacity-60 transition-all">
+            <div class="text-center">
+             <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-2"><span class="text-white font-bold text-sm">A</span>
+             </div>
+             <div class="text-white font-semibold text-sm">
+              Airtel
+             </div>
+             <div class="text-indigo-200 text-xs">
+              Airtel Money
+             </div>
+            </div></button>
+          </div>
+         </div>
+        </div>
+       </div>
        <div class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-5 opacity-50 cursor-not-allowed">
         <div class="flex items-center space-x-4">
          <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center">
@@ -449,6 +493,7 @@
     let selectedPackage = null;
     let selectedPaymentMethod = null;
     let selectedSpeedValue = null;
+    let selectedNetwork = null;
     let storedPurchases = [];
 
     const packageData = {
@@ -981,15 +1026,49 @@
       selectedPaymentMethod = method;
       document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
       event.target.closest('.payment-method').classList.add('selected');
-      document.getElementById('confirm-payment-btn').disabled = false;
+      
+      if (method === 'mobile') {
+        document.getElementById('mobile-money-details').classList.remove('hidden');
+        // Don't enable confirm button until all mobile money details are filled
+        updateConfirmButtonState();
+      } else {
+        document.getElementById('confirm-payment-btn').disabled = false;
+      }
+    }
+    
+    function selectNetwork(network) {
+      selectedNetwork = network;
+      document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
+      document.getElementById(`network-${network}`).classList.add('selected');
+      updateConfirmButtonState();
+    }
+    
+    function updateConfirmButtonState() {
+      const phoneNumber = document.getElementById('phone-number').value.trim();
+      const hasValidPhone = phoneNumber.length >= 10;
+      const hasNetwork = selectedNetwork !== null;
+      
+      if (selectedPaymentMethod === 'mobile') {
+        document.getElementById('confirm-payment-btn').disabled = !(hasValidPhone && hasNetwork);
+      } else {
+        document.getElementById('confirm-payment-btn').disabled = false;
+      }
     }
 
     function backToPlans() {
       document.getElementById('payment-section').classList.add('hidden');
       document.getElementById('hero-section').classList.remove('hidden');
       document.getElementById('pricing-section').classList.remove('hidden');
+      
+      // Reset payment form state
       selectedPaymentMethod = null;
+      selectedNetwork = null;
+      document.getElementById('phone-number').value = '';
+      document.getElementById('mobile-money-details').classList.add('hidden');
+      document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
       document.getElementById('confirm-payment-btn').disabled = true;
+      
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1237,11 +1316,15 @@
       });
     }
 
-    // Initialize page without auto-loading packages
+    // Initialize page with 5Mbps packages visible
     document.addEventListener('DOMContentLoaded', function() {
-      // Set default speed selection but don't show packages
+      // Set default speed selection and show packages
       selectedSpeedValue = '5';
       document.getElementById('speed-5').classList.add('selected');
+      
+      // Show pricing section and load 5Mbps packages by default
+      document.getElementById('pricing-section').classList.remove('hidden');
+      loadPackages('5');
       
       // Add input formatting for access code
       const accessCodeInput = document.getElementById('access-code-input');
@@ -1257,7 +1340,17 @@
           }
         });
       }
+      
+      // Add phone number input validation
+      const phoneInput = document.getElementById('phone-number');
+      if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+          // Only allow numbers and limit to 10 digits
+          e.target.value = e.target.value.replace(/\D/g, '').substring(0, 10);
+          updateConfirmButtonState();
+        });
+      }
     });
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f1eb3275d8a5f',t:'MTc2MjM3NDc0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f322034778a5f',t:'MTc2MjM3NTUzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
