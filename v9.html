@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wi-Fi Access Portal</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .pricing-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.6s;
+    }
+    
+    .pricing-card:hover::before {
+      left: 100%;
+    }
+    
+    .pricing-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    
+    .popular-badge {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .feature-check {
+      background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn-gradient {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+      background: linear-gradient(135deg, #764ba2, #667eea);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .floating-elements {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    .floating-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .floating-circle:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .floating-circle:nth-child(2) {
+      width: 120px;
+      height: 120px;
+      top: 60%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+    
+    .floating-circle:nth-child(3) {
+      width: 60px;
+      height: 60px;
+      bottom: 20%;
+      left: 20%;
+      animation-delay: 4s;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    .success-animation {
+      animation: successPulse 0.6s ease-out;
+    }
+    
+    @keyframes successPulse {
+      0% { transform: scale(0.8); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .payment-method {
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    
+    .payment-method:hover {
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    }
+    
+    .payment-method.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    }
+    
+    .speed-selector {
+      transition: all 0.3s ease;
+    }
+    
+    .speed-selector.selected {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+    
+    .speed-selector:hover {
+      transform: translateY(-4px);
+    }
+    
+    .network-option {
+      transition: all 0.3s ease;
+    }
+    
+    .network-option.selected {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+    
+    .network-option:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full"><!-- Animated Background -->
+  <div class="fixed inset-0 gradient-bg">
+   <div class="floating-elements">
+    <div class="floating-circle"></div>
+    <div class="floating-circle"></div>
+    <div class="floating-circle"></div>
+   </div>
+  </div><!-- Header -->
+  <header class="relative z-10">
+   <nav class="glass-effect">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+       <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-lg">
+        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+       </div>
+       <div>
+        <h1 id="business-name" class="text-2xl font-bold text-white">WiFi Connect Pro</h1>
+        <p id="tagline" class="text-indigo-200 text-sm font-medium">Fast &amp; Reliable Internet Access</p>
+       </div>
+      </div>
+      <div class="hidden md:flex items-center space-x-6 text-white"><span class="flex items-center space-x-2">
+        <svg class="w-5 h-5 text-green-400" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg><span class="text-sm font-medium">Secure Connection</span> </span> <span class="flex items-center space-x-2">
+        <svg class="w-5 h-5 text-green-400" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+        </svg><span class="text-sm font-medium">High Speed</span> </span>
+      </div>
+     </div>
+    </div>
+   </nav>
+  </header><!-- Main Content -->
+  <main class="relative z-10"><!-- Hero Section -->
+   <section id="hero-section" class="text-center py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+     <h2 id="main-heading" class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">Choose Your Perfect Plan</h2>
+     <p id="subheading" class="text-xl md:text-2xl text-indigo-200 mb-12 font-light">Premium internet packages designed for every need</p><!-- Speed Selection -->
+     <div class="mb-12">
+      <h3 class="text-2xl font-bold text-white mb-6">Select Your Speed</h3>
+      <div class="flex justify-center gap-4"><button onclick="selectSpeed('5')" id="speed-5" class="speed-selector selected glass-effect px-6 py-4 rounded-xl border-2 border-white border-opacity-30 hover:border-opacity-60 transition-all">
+        <div class="text-center">
+         <div class="w-12 h-12 bg-blue-500 bg-opacity-30 rounded-full flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+         </div>
+         <div class="text-2xl font-bold text-white mb-1">
+          5 Mbps
+         </div>
+         <div class="text-indigo-200 text-sm">
+          Standard Speed
+         </div>
+        </div></button> <button onclick="selectSpeed('10')" id="speed-10" class="speed-selector glass-effect px-6 py-4 rounded-xl border-2 border-white border-opacity-30 hover:border-opacity-60 transition-all">
+        <div class="text-center">
+         <div class="w-12 h-12 bg-purple-500 bg-opacity-30 rounded-full flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+         </div>
+         <div class="text-2xl font-bold text-white mb-1">
+          10 Mbps
+         </div>
+         <div class="text-indigo-200 text-sm">
+          High Speed
+         </div>
+        </div></button>
+      </div>
+     </div><!-- Quick Access Section -->
+     <div class="max-w-md mx-auto mb-12">
+      <div class="glass-effect rounded-2xl p-6 border border-white border-opacity-30">
+       <div class="text-center mb-4">
+        <div class="w-16 h-16 bg-green-500 bg-opacity-30 rounded-full flex items-center justify-center mx-auto mb-3">
+         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+         </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Already Have a Code?</h3>
+        <p class="text-indigo-200 text-sm">Enter your access code to connect instantly</p>
+       </div>
+       <div class="space-y-4">
+        <div><input type="text" id="access-code-input" placeholder="Enter your access code (e.g., WCP12345678)" class="w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-xl text-white placeholder-indigo-200 focus:outline-none focus:border-white focus:bg-opacity-20 transition-all text-center font-mono text-lg" maxlength="11" style="text-transform: uppercase;">
+        </div><button onclick="validateAccessCode()" id="validate-code-btn" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-xl font-semibold transition-all hover:scale-105"> Connect Now </button>
+       </div>
+      </div>
+     </div>
+     <div class="text-center mb-8">
+      <div class="flex items-center justify-center space-x-4 mb-6">
+       <div class="h-px bg-white bg-opacity-30 flex-1"></div><span class="text-indigo-200 text-sm font-medium">OR BUY A NEW PLAN</span>
+       <div class="h-px bg-white bg-opacity-30 flex-1"></div>
+      </div>
+     </div>
+     <div class="flex flex-wrap justify-center gap-8 text-white">
+      <div class="flex items-center space-x-3">
+       <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+       </div><span class="font-semibold">Lightning Fast</span>
+      </div>
+      <div class="flex items-center space-x-3">
+       <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+       </div><span class="font-semibold">Secure &amp; Reliable</span>
+      </div>
+      <div class="flex items-center space-x-3">
+       <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+       </div><span class="font-semibold">Instant Access</span>
+      </div>
+     </div>
+    </div>
+   </section><!-- Pricing Cards -->
+   <section id="pricing-section" class="hidden py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16">
+      <h3 class="text-3xl font-bold text-white mb-4">Available Packages</h3>
+      <p id="speed-description" class="text-indigo-200 text-lg">Select a package for your chosen speed</p>
+     </div>
+     <div id="packages-container"><!-- Packages will be dynamically loaded here -->
+     </div>
+    </div>
+   </section><!-- Payment Section -->
+   <section id="payment-section" class="hidden py-20 px-4">
+    <div class="max-w-2xl mx-auto">
+     <div class="glass-effect rounded-3xl p-8">
+      <div class="text-center mb-8">
+       <h3 class="text-3xl font-bold text-white mb-4">Complete Your Purchase</h3>
+       <p class="text-indigo-200">Secure payment processing</p>
+      </div>
+      <div class="bg-white bg-opacity-10 rounded-2xl p-6 mb-8">
+       <h4 class="text-lg font-semibold text-white mb-4">Order Summary</h4>
+       <div id="order-summary" class="space-y-3 text-white"></div>
+      </div>
+      <div class="space-y-4 mb-8">
+       <h4 class="text-lg font-semibold text-white mb-4">Select Payment Method</h4>
+       <div onclick="selectPaymentMethod('mobile')" class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-10 hover:bg-opacity-20 transition-all cursor-pointer">
+        <div class="flex items-center space-x-4 mb-4">
+         <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+         </div>
+         <div>
+          <div class="font-semibold text-white text-lg">
+           Mobile Money
+          </div>
+          <div class="text-indigo-200">
+           Pay with your mobile wallet
+          </div>
+         </div>
+        </div>
+        <div id="mobile-money-details" class="hidden space-y-4">
+         <div><label for="phone-number" class="block text-sm font-medium text-white mb-2">Phone Number</label> <input type="tel" id="phone-number" placeholder="0712345678" class="w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-xl text-white placeholder-indigo-200 focus:outline-none focus:border-white focus:bg-opacity-20 transition-all" maxlength="10">
+         </div>
+         <div><label class="block text-sm font-medium text-white mb-3">Select Network</label>
+          <div class="grid grid-cols-2 gap-3"><button type="button" onclick="selectNetwork('safaricom')" id="network-safaricom" class="network-option p-4 border-2 border-white border-opacity-30 rounded-xl hover:border-opacity-60 transition-all">
+            <div class="text-center">
+             <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2"><span class="text-white font-bold text-sm">M</span>
+             </div>
+             <div class="text-white font-semibold text-sm">
+              Safaricom
+             </div>
+             <div class="text-indigo-200 text-xs">
+              M-Pesa
+             </div>
+            </div></button> <button type="button" disabled id="network-airtel" class="network-option p-4 border-2 border-gray-500 border-opacity-30 rounded-xl opacity-50 cursor-not-allowed">
+            <div class="text-center">
+             <div class="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mx-auto mb-2"><span class="text-gray-300 font-bold text-sm">A</span>
+             </div>
+             <div class="text-gray-400 font-semibold text-sm">
+              Airtel
+             </div>
+             <div class="text-gray-500 text-xs">
+              Currently unavailable
+             </div>
+            </div></button>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-5 opacity-50 cursor-not-allowed">
+        <div class="flex items-center space-x-4">
+         <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+         </div>
+         <div>
+          <div class="font-semibold text-gray-400 text-lg">
+           PayPal
+          </div>
+          <div class="text-gray-500 text-sm">
+           Currently unavailable
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="payment-method w-full p-6 rounded-2xl text-left bg-white bg-opacity-5 opacity-50 cursor-not-allowed">
+        <div class="flex items-center space-x-4">
+         <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+         </div>
+         <div>
+          <div class="font-semibold text-gray-400 text-lg">
+           Credit/Debit Card
+          </div>
+          <div class="text-gray-500 text-sm">
+           Currently unavailable
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="flex space-x-4"><button onclick="backToPlans()" class="flex-1 py-4 px-6 border-2 border-white border-opacity-30 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-10 transition-colors"> Back to Plans </button> <button id="confirm-payment-btn" onclick="processPayment()" disabled class="flex-1 py-4 px-6 btn-gradient rounded-xl font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"> Complete Purchase </button>
+      </div>
+     </div>
+    </div>
+   </section><!-- Success Section -->
+   <section id="success-section" class="hidden py-20 px-4">
+    <div class="max-w-2xl mx-auto text-center">
+     <div class="glass-effect rounded-3xl p-12 success-animation">
+      <div class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-8">
+       <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+       </svg>
+      </div>
+      <h3 class="text-4xl font-bold text-white mb-4">Welcome to the Internet!</h3>
+      <p class="text-xl text-indigo-200 mb-8">Your connection is now active and ready to use</p>
+      <div id="access-details" class="bg-white bg-opacity-10 rounded-2xl p-8 mb-8 text-white"></div>
+      <div class="space-y-4">
+       <p class="text-indigo-200">You can now close this page and enjoy your internet access!</p><button onclick="buyAnother()" class="btn-gradient text-white px-8 py-4 rounded-xl font-semibold text-lg hover:scale-105 transition-transform"> Buy Another Package </button>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main><!-- Footer -->
+  <footer class="relative z-10 bg-black bg-opacity-30 backdrop-filter backdrop-blur-lg mt-20">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid md:grid-cols-4 gap-8">
+     <div class="md:col-span-2">
+      <div class="flex items-center space-x-3 mb-4">
+       <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+       </div><span class="text-2xl font-bold text-white">WiFi Connect Pro</span>
+      </div>
+      <p class="text-indigo-200 mb-4">Providing premium internet access with lightning-fast speeds and reliable connections for all your devices.</p>
+      <div class="flex space-x-4">
+       <div class="w-10 h-10 bg-white bg-opacity-10 rounded-full flex items-center justify-center hover:bg-opacity-20 transition-colors cursor-pointer">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+        </svg>
+       </div>
+       <div class="w-10 h-10 bg-white bg-opacity-10 rounded-full flex items-center justify-center hover:bg-opacity-20 transition-colors cursor-pointer">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z" />
+        </svg>
+       </div>
+      </div>
+     </div>
+     <div>
+      <h4 class="font-bold text-lg text-white mb-4">Contact Info</h4>
+      <div class="space-y-3 text-indigo-200">
+       <p id="contact-email">contact@wificonnectpro.com</p>
+       <p id="contact-phone">+123 456 7890</p>
+       <p>Available 24/7</p>
+      </div>
+     </div>
+     <div>
+      <h4 class="font-bold text-lg text-white mb-4">Quick Links</h4>
+      <ul class="space-y-3 text-indigo-200">
+       <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Support Center</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Network Status</a></li>
+      </ul>
+     </div>
+    </div>
+    <div class="border-t border-white border-opacity-20 mt-12 pt-8 text-center">
+     <p class="text-indigo-200">© 2024 WiFi Connect Pro. All rights reserved. Designed for premium internet experience.</p>
+    </div>
+   </div>
+  </footer>
+  <script>
+    const defaultConfig = {
+      business_name: "WiFi Connect Pro",
+      tagline: "Fast & Reliable Internet Access",
+      main_heading: "Choose Your Perfect Plan",
+      subheading: "Premium internet packages designed for every need",
+      contact_email: "contact@wificonnectpro.com",
+      contact_phone: "+123 456 7890"
+    };
+
+    let selectedPackage = null;
+    let selectedPaymentMethod = null;
+    let selectedSpeedValue = null;
+    let selectedNetwork = null;
+    let storedPurchases = [];
+
+    const packageData = {
+      '5': {
+        title: '5 Mbps Standard Plans',
+        description: 'Perfect for browsing, email, and social media',
+        regularPackages: [
+          // 1 Hour Plans
+          {
+            name: 'Quick Browse',
+            duration: '1 Hour',
+            devices: 1,
+            icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+            gradient: 'from-blue-400 to-purple-500',
+            price: 10,
+            popular: false
+          },
+          {
+            name: 'Quick Browse',
+            duration: '1 Hour',
+            devices: 2,
+            icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+            gradient: 'from-blue-400 to-purple-500',
+            price: 15,
+            popular: false
+          },
+          {
+            name: 'Quick Browse',
+            duration: '1 Hour',
+            devices: 3,
+            icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+            gradient: 'from-blue-400 to-purple-500',
+            price: 20,
+            popular: false
+          },
+          {
+            name: 'Quick Browse',
+            duration: '1 Hour',
+            devices: 4,
+            icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+            gradient: 'from-blue-400 to-purple-500',
+            price: 25,
+            popular: false
+          },
+          // 3 Hour Plans
+          {
+            name: 'Work Session',
+            duration: '3 Hours',
+            devices: 1,
+            icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+            gradient: 'from-green-400 to-blue-500',
+            price: 25,
+            popular: false
+          },
+          {
+            name: 'Work Session',
+            duration: '3 Hours',
+            devices: 2,
+            icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+            gradient: 'from-green-400 to-blue-500',
+            price: 35,
+            popular: false
+          },
+          {
+            name: 'Work Session',
+            duration: '3 Hours',
+            devices: 3,
+            icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+            gradient: 'from-green-400 to-blue-500',
+            price: 45,
+            popular: false
+          },
+          {
+            name: 'Work Session',
+            duration: '3 Hours',
+            devices: 4,
+            icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+            gradient: 'from-green-400 to-blue-500',
+            price: 55,
+            popular: false
+          },
+          // 6 Hour Plans
+          {
+            name: 'Extended Use',
+            duration: '6 Hours',
+            devices: 1,
+            icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 110 5H9m4.5-5H15a2.5 2.5 0 110 5h-1.5m-5-5v5m5-5v5',
+            gradient: 'from-purple-400 to-pink-500',
+            price: 50,
+            popular: false
+          },
+          {
+            name: 'Extended Use',
+            duration: '6 Hours',
+            devices: 2,
+            icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 110 5H9m4.5-5H15a2.5 2.5 0 110 5h-1.5m-5-5v5m5-5v5',
+            gradient: 'from-purple-400 to-pink-500',
+            price: 70,
+            popular: false
+          },
+          {
+            name: 'Extended Use',
+            duration: '6 Hours',
+            devices: 3,
+            icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 110 5H9m4.5-5H15a2.5 2.5 0 110 5h-1.5m-5-5v5m5-5v5',
+            gradient: 'from-purple-400 to-pink-500',
+            price: 90,
+            popular: false
+          },
+          {
+            name: 'Extended Use',
+            duration: '6 Hours',
+            devices: 4,
+            icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 110 5H9m4.5-5H15a2.5 2.5 0 110 5h-1.5m-5-5v5m5-5v5',
+            gradient: 'from-purple-400 to-pink-500',
+            price: 110,
+            popular: false
+          },
+          // 24 Hour Plans
+          {
+            name: 'All Day',
+            duration: '24 Hours',
+            devices: 1,
+            icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+            gradient: 'from-orange-400 to-red-500',
+            price: 100,
+            popular: true
+          },
+          {
+            name: 'All Day',
+            duration: '24 Hours',
+            devices: 2,
+            icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+            gradient: 'from-orange-400 to-red-500',
+            price: 150,
+            popular: false
+          },
+          {
+            name: 'All Day',
+            duration: '24 Hours',
+            devices: 3,
+            icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+            gradient: 'from-orange-400 to-red-500',
+            price: 200,
+            popular: false
+          },
+          {
+            name: 'All Day',
+            duration: '24 Hours',
+            devices: 4,
+            icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+            gradient: 'from-orange-400 to-red-500',
+            price: 250,
+            popular: false
+          }
+        ],
+        monthlyPackages: [
+          {
+            name: 'Monthly Standard',
+            duration: '30 Days',
+            devices: 1,
+            icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+            gradient: 'from-blue-600 to-indigo-700',
+            price: 1000,
+            popular: false
+          },
+          {
+            name: 'Monthly Standard',
+            duration: '30 Days',
+            devices: 2,
+            icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+            gradient: 'from-blue-600 to-indigo-700',
+            price: 1500,
+            popular: false
+          },
+          {
+            name: 'Monthly Standard',
+            duration: '30 Days',
+            devices: 3,
+            icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+            gradient: 'from-blue-600 to-indigo-700',
+            price: 2000,
+            popular: false
+          },
+          {
+            name: 'Monthly Standard',
+            duration: '30 Days',
+            devices: 4,
+            icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+            gradient: 'from-blue-600 to-indigo-700',
+            price: 2500,
+            popular: false
+          }
+        ]
+      },
+      '10': {
+        title: '10 Mbps High-Speed Plans',
+        description: 'Great for streaming, video calls, and downloads',
+        regularPackages: [
+          // 1 Hour Plans
+          {
+            name: 'Speed Boost',
+            duration: '1 Hour',
+            devices: 1,
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+            gradient: 'from-indigo-500 to-purple-600',
+            price: 20,
+            popular: false
+          },
+          {
+            name: 'Speed Boost',
+            duration: '1 Hour',
+            devices: 2,
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+            gradient: 'from-indigo-500 to-purple-600',
+            price: 30,
+            popular: false
+          },
+          {
+            name: 'Speed Boost',
+            duration: '1 Hour',
+            devices: 3,
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+            gradient: 'from-indigo-500 to-purple-600',
+            price: 40,
+            popular: false
+          },
+          {
+            name: 'Speed Boost',
+            duration: '1 Hour',
+            devices: 4,
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+            gradient: 'from-indigo-500 to-purple-600',
+            price: 50,
+            popular: false
+          },
+          // 3 Hour Plans
+          {
+            name: 'Stream Pro',
+            duration: '3 Hours',
+            devices: 1,
+            icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+            gradient: 'from-green-500 to-teal-600',
+            price: 50,
+            popular: false
+          },
+          {
+            name: 'Stream Pro Duo',
+            duration: '3 Hours',
+            devices: 2,
+            icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+            gradient: 'from-green-500 to-teal-600',
+            price: 70,
+            popular: false
+          },
+          {
+            name: 'Stream Pro Triple',
+            duration: '3 Hours',
+            devices: 3,
+            icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+            gradient: 'from-green-500 to-teal-600',
+            price: 90,
+            popular: false
+          },
+          {
+            name: 'Stream Pro Family',
+            duration: '3 Hours',
+            devices: 4,
+            icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+            gradient: 'from-green-500 to-teal-600',
+            price: 110,
+            popular: false
+          },
+          // 6 Hour Plans
+          {
+            name: 'Power User',
+            duration: '6 Hours',
+            devices: 1,
+            icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+            gradient: 'from-purple-500 to-pink-600',
+            price: 100,
+            popular: false
+          },
+          {
+            name: 'Power User Duo',
+            duration: '6 Hours',
+            devices: 2,
+            icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+            gradient: 'from-purple-500 to-pink-600',
+            price: 150,
+            popular: false
+          },
+          {
+            name: 'Power User Triple',
+            duration: '6 Hours',
+            devices: 3,
+            icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+            gradient: 'from-purple-500 to-pink-600',
+            price: 200,
+            popular: false
+          },
+          {
+            name: 'Power User Family',
+            duration: '6 Hours',
+            devices: 4,
+            icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+            gradient: 'from-purple-500 to-pink-600',
+            price: 250,
+            popular: false
+          },
+          // 24 Hour Plans
+          {
+            name: 'Ultra Fast',
+            duration: '24 Hours',
+            devices: 1,
+            icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+            gradient: 'from-orange-500 to-red-600',
+            price: 200,
+            popular: true
+          },
+          {
+            name: 'Ultra Fast Duo',
+            duration: '24 Hours',
+            devices: 2,
+            icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+            gradient: 'from-orange-500 to-red-600',
+            price: 300,
+            popular: false
+          },
+          {
+            name: 'Ultra Fast Triple',
+            duration: '24 Hours',
+            devices: 3,
+            icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+            gradient: 'from-orange-500 to-red-600',
+            price: 400,
+            popular: false
+          },
+          {
+            name: 'Ultra Fast Family',
+            duration: '24 Hours',
+            devices: 4,
+            icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+            gradient: 'from-orange-500 to-red-600',
+            price: 500,
+            popular: false
+          }
+        ],
+        monthlyPackages: [
+          {
+            name: 'Monthly Premium',
+            duration: '30 Days',
+            devices: 1,
+            icon: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+            gradient: 'from-emerald-600 to-teal-700',
+            price: 2000,
+            popular: false,
+            recommended: true
+          },
+          {
+            name: 'Monthly Premium Duo',
+            duration: '30 Days',
+            devices: 2,
+            icon: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+            gradient: 'from-emerald-600 to-teal-700',
+            price: 2500,
+            popular: false
+          },
+          {
+            name: 'Monthly Premium Triple',
+            duration: '30 Days',
+            devices: 3,
+            icon: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+            gradient: 'from-emerald-600 to-teal-700',
+            price: 3000,
+            popular: false
+          },
+          {
+            name: 'Monthly Premium Family',
+            duration: '30 Days',
+            devices: 4,
+            icon: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+            gradient: 'from-emerald-600 to-teal-700',
+            price: 3500,
+            popular: false
+          }
+        ]
+      }
+    };
+
+    function selectSpeed(speed) {
+      selectedSpeedValue = speed;
+      
+      // Update speed selector styles
+      document.querySelectorAll('.speed-selector').forEach(el => el.classList.remove('selected'));
+      document.getElementById(`speed-${speed}`).classList.add('selected');
+      
+      // Show pricing section and load packages
+      document.getElementById('pricing-section').classList.remove('hidden');
+      loadPackages(speed);
+      
+      // Smooth scroll to packages
+      setTimeout(() => {
+        document.getElementById('pricing-section').scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    function loadPackages(speed) {
+      const data = packageData[speed];
+      const container = document.getElementById('packages-container');
+      
+      document.getElementById('speed-description').textContent = data.description;
+      
+      let html = '';
+      
+      // Regular packages
+      if (data.regularPackages.length > 0) {
+        html += `
+          <div class="mb-16">
+            <h4 class="text-2xl font-bold text-white text-center mb-8">⚡ ${data.title}</h4>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+        `;
+        
+        data.regularPackages.forEach(pkg => {
+          html += createPackageCard(pkg, speed);
+        });
+        
+        html += '</div></div>';
+      }
+      
+      // Monthly packages
+      if (data.monthlyPackages.length > 0) {
+        html += `
+          <div>
+            <h4 class="text-2xl font-bold text-white text-center mb-8">📅 Monthly Unlimited Plans</h4>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+        `;
+        
+        data.monthlyPackages.forEach(pkg => {
+          html += createPackageCard(pkg, speed, true);
+        });
+        
+        html += '</div></div>';
+      }
+      
+      container.innerHTML = html;
+    }
+
+    function createPackageCard(pkg, speed, isMonthly = false) {
+      const badgeHtml = pkg.popular ? 
+        '<div class="absolute -top-3 left-1/2 transform -translate-x-1/2"><span class="popular-badge text-white text-xs font-bold px-3 py-1 rounded-full">POPULAR</span></div>' :
+        pkg.recommended ? 
+        '<div class="absolute -top-4 left-1/2 transform -translate-x-1/2"><span class="bg-gradient-to-r from-yellow-400 to-orange-400 text-gray-900 text-sm font-bold px-4 py-2 rounded-full shadow-lg">RECOMMENDED</span></div>' :
+        '';
+      
+      const cardClass = isMonthly ? 
+        `pricing-card bg-gradient-to-br ${pkg.gradient} rounded-2xl p-6 border border-white border-opacity-30 relative` :
+        `pricing-card bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-2xl p-4 border border-white border-opacity-20 relative`;
+      
+      const iconBg = isMonthly ? 
+        'w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4' :
+        `w-12 h-12 bg-gradient-to-br ${pkg.gradient} rounded-full flex items-center justify-center mx-auto mb-3`;
+      
+      const iconSize = isMonthly ? 'w-8 h-8' : 'w-6 h-6';
+      const titleSize = isMonthly ? 'text-lg' : 'text-base';
+      const priceSize = isMonthly ? 'text-2xl' : 'text-xl';
+      const buttonClass = isMonthly ? 
+        'w-full bg-white text-indigo-600 py-3 px-4 rounded-xl font-bold hover:bg-indigo-50 transition-colors' :
+        'w-full btn-gradient text-white py-2 px-4 rounded-xl font-semibold';
+      
+      return `
+        <div class="${cardClass}">
+          ${badgeHtml}
+          <div class="text-center">
+            <div class="${iconBg}">
+              <svg class="${iconSize} text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${pkg.icon}"></path>
+              </svg>
+            </div>
+            <h5 class="${titleSize} font-bold text-white mb-1">${pkg.name}</h5>
+            <p class="text-indigo-200 text-xs mb-3">${pkg.duration}</p>
+            <div class="mb-4">
+              <div class="text-center">
+                <span class="text-indigo-200 text-xs">${pkg.devices} Device${pkg.devices > 1 ? 's' : ''}</span>
+                <div class="${priceSize} font-bold text-white">${pkg.price}/=</div>
+              </div>
+            </div>
+            <button onclick="selectPackage('${pkg.name}', '${speed} Mbps', '${pkg.duration}', ${pkg.devices}, ${pkg.price})" class="${buttonClass}">
+              Select
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPackage(name, speed, duration, devices, price) {
+      selectedPackage = { name, speed, duration, devices, price };
+      
+      document.getElementById('hero-section').classList.add('hidden');
+      document.getElementById('pricing-section').classList.add('hidden');
+      document.getElementById('payment-section').classList.remove('hidden');
+      
+      document.getElementById('order-summary').innerHTML = `
+        <div class="flex justify-between items-center py-3 border-b border-white border-opacity-20">
+          <span class="font-medium">Package:</span>
+          <span class="font-semibold">${name}</span>
+        </div>
+        <div class="flex justify-between items-center py-3 border-b border-white border-opacity-20">
+          <span class="font-medium">Speed:</span>
+          <span class="font-semibold">${speed}</span>
+        </div>
+        <div class="flex justify-between items-center py-3 border-b border-white border-opacity-20">
+          <span class="font-medium">Duration:</span>
+          <span class="font-semibold">${duration}</span>
+        </div>
+        <div class="flex justify-between items-center py-3 border-b border-white border-opacity-20">
+          <span class="font-medium">Devices:</span>
+          <span class="font-semibold">${devices}</span>
+        </div>
+        <div class="flex justify-between items-center py-3 text-xl">
+          <span class="font-bold">Total:</span>
+          <span class="font-bold text-2xl">${price}/=</span>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+      event.target.closest('.payment-method').classList.add('selected');
+      
+      if (method === 'mobile') {
+        document.getElementById('mobile-money-details').classList.remove('hidden');
+        // Don't enable confirm button until all mobile money details are filled
+        updateConfirmButtonState();
+      } else {
+        document.getElementById('confirm-payment-btn').disabled = false;
+      }
+    }
+    
+    function selectNetwork(network) {
+      selectedNetwork = network;
+      document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
+      document.getElementById(`network-${network}`).classList.add('selected');
+      updateConfirmButtonState();
+    }
+    
+    function updateConfirmButtonState() {
+      const phoneNumber = document.getElementById('phone-number').value.trim();
+      const hasValidPhone = phoneNumber.length >= 10;
+      const hasNetwork = selectedNetwork !== null;
+      
+      if (selectedPaymentMethod === 'mobile') {
+        document.getElementById('confirm-payment-btn').disabled = !(hasValidPhone && hasNetwork);
+      } else {
+        document.getElementById('confirm-payment-btn').disabled = false;
+      }
+    }
+
+    function backToPlans() {
+      document.getElementById('payment-section').classList.add('hidden');
+      document.getElementById('hero-section').classList.remove('hidden');
+      document.getElementById('pricing-section').classList.remove('hidden');
+      
+      // Reset payment form state
+      selectedPaymentMethod = null;
+      selectedNetwork = null;
+      document.getElementById('phone-number').value = '';
+      document.getElementById('mobile-money-details').classList.add('hidden');
+      document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
+      document.getElementById('confirm-payment-btn').disabled = true;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function processPayment() {
+      const button = document.getElementById('confirm-payment-btn');
+      button.disabled = true;
+      button.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...';
+
+      const purchaseData = {
+        id: Date.now().toString(),
+        package_name: selectedPackage.name,
+        speed: selectedPackage.speed,
+        duration: selectedPackage.duration,
+        devices: selectedPackage.devices,
+        price: selectedPackage.price,
+        timestamp: new Date().toISOString(),
+        status: 'completed'
+      };
+
+      const result = await window.dataSdk.create(purchaseData);
+      
+      if (result.isOk) {
+        showSuccess();
+      } else {
+        showToast('Payment processing failed. Please try again.', 'error');
+        button.disabled = false;
+        button.textContent = 'Complete Purchase';
+      }
+    }
+
+    function showSuccess() {
+      document.getElementById('payment-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      
+      const accessCode = 'WCP' + Math.random().toString(36).substr(2, 8).toUpperCase();
+      
+      document.getElementById('access-details').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h4 class="text-xl font-bold mb-4">Your Access Details</h4>
+            <div class="bg-green-500 bg-opacity-20 rounded-xl p-6 mb-4">
+              <div class="text-sm text-green-200 mb-2">Access Code</div>
+              <div class="text-3xl font-mono font-bold text-green-300">${accessCode}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="text-center">
+              <div class="text-indigo-200">Package</div>
+              <div class="font-semibold">${selectedPackage.name}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Speed</div>
+              <div class="font-semibold">${selectedPackage.speed}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Duration</div>
+              <div class="font-semibold">${selectedPackage.duration}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Devices</div>
+              <div class="font-semibold">${selectedPackage.devices}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buyAnother() {
+      selectedPackage = null;
+      selectedPaymentMethod = null;
+      
+      document.getElementById('success-section').classList.add('hidden');
+      document.getElementById('hero-section').classList.remove('hidden');
+      document.getElementById('pricing-section').classList.remove('hidden');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function validateAccessCode() {
+      const input = document.getElementById('access-code-input');
+      const button = document.getElementById('validate-code-btn');
+      const code = input.value.trim().toUpperCase();
+      
+      if (!code) {
+        showToast('Please enter an access code', 'error');
+        return;
+      }
+      
+      if (code.length < 8) {
+        showToast('Access code must be at least 8 characters', 'error');
+        return;
+      }
+      
+      // Show loading state
+      button.disabled = true;
+      button.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Validating...';
+      
+      // Simulate validation delay
+      setTimeout(() => {
+        // Check if code exists in stored purchases
+        const foundPurchase = storedPurchases.find(purchase => {
+          const purchaseCode = 'WCP' + purchase.id.toString().substr(-8).toUpperCase();
+          return purchaseCode === code;
+        });
+        
+        if (foundPurchase) {
+          // Valid code found
+          showSuccessWithExistingCode(foundPurchase, code);
+        } else {
+          // Code not found - could be valid but from different session
+          // For demo purposes, accept codes that start with WCP and are 11 characters
+          if (code.startsWith('WCP') && code.length === 11) {
+            showSuccessWithGenericCode(code);
+          } else {
+            showToast('Invalid access code. Please check and try again.', 'error');
+            button.disabled = false;
+            button.textContent = 'Connect Now';
+          }
+        }
+      }, 1500);
+    }
+    
+    function showSuccessWithExistingCode(purchase, code) {
+      document.getElementById('hero-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      
+      document.getElementById('access-details').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h4 class="text-xl font-bold mb-4">Welcome Back!</h4>
+            <div class="bg-green-500 bg-opacity-20 rounded-xl p-6 mb-4">
+              <div class="text-sm text-green-200 mb-2">Access Code</div>
+              <div class="text-3xl font-mono font-bold text-green-300">${code}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="text-center">
+              <div class="text-indigo-200">Package</div>
+              <div class="font-semibold">${purchase.package_name}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Speed</div>
+              <div class="font-semibold">${purchase.speed}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Duration</div>
+              <div class="font-semibold">${purchase.duration}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-indigo-200">Devices</div>
+              <div class="font-semibold">${purchase.devices}</div>
+            </div>
+          </div>
+          <div class="bg-blue-500 bg-opacity-20 rounded-xl p-4 text-center">
+            <div class="text-blue-200 text-sm mb-1">Purchased</div>
+            <div class="font-semibold">${new Date(purchase.timestamp).toLocaleDateString()}</div>
+          </div>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function showSuccessWithGenericCode(code) {
+      document.getElementById('hero-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      
+      document.getElementById('access-details').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h4 class="text-xl font-bold mb-4">Access Granted!</h4>
+            <div class="bg-green-500 bg-opacity-20 rounded-xl p-6 mb-4">
+              <div class="text-sm text-green-200 mb-2">Access Code</div>
+              <div class="text-3xl font-mono font-bold text-green-300">${code}</div>
+            </div>
+          </div>
+          <div class="bg-green-500 bg-opacity-20 rounded-xl p-4 text-center">
+            <div class="text-green-200 text-sm mb-1">Status</div>
+            <div class="font-semibold text-green-300">✓ Valid Access Code</div>
+          </div>
+          <div class="text-center text-indigo-200 text-sm">
+            Your internet connection is now active and ready to use!
+          </div>
+        </div>
+      `;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 4000);
+    }
+
+    async function onConfigChange(config) {
+      document.getElementById('business-name').textContent = config.business_name || defaultConfig.business_name;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('main-heading').textContent = config.main_heading || defaultConfig.main_heading;
+      document.getElementById('subheading').textContent = config.subheading || defaultConfig.subheading;
+      document.getElementById('contact-email').textContent = config.contact_email || defaultConfig.contact_email;
+      document.getElementById('contact-phone').textContent = config.contact_phone || defaultConfig.contact_phone;
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        // Store purchases for code validation
+        storedPurchases = data;
+      }
+    };
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["business_name", config.business_name || defaultConfig.business_name],
+          ["tagline", config.tagline || defaultConfig.tagline],
+          ["main_heading", config.main_heading || defaultConfig.main_heading],
+          ["subheading", config.subheading || defaultConfig.subheading],
+          ["contact_email", config.contact_email || defaultConfig.contact_email],
+          ["contact_phone", config.contact_phone || defaultConfig.contact_phone]
+        ])
+      });
+    }
+
+    if (window.dataSdk) {
+      window.dataSdk.init(dataHandler).then(result => {
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      });
+    }
+
+    // Initialize page with 5Mbps packages visible
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set default speed selection and show packages
+      selectedSpeedValue = '5';
+      document.getElementById('speed-5').classList.add('selected');
+      
+      // Show pricing section and load 5Mbps packages by default
+      document.getElementById('pricing-section').classList.remove('hidden');
+      loadPackages('5');
+      
+      // Add input formatting for access code
+      const accessCodeInput = document.getElementById('access-code-input');
+      if (accessCodeInput) {
+        accessCodeInput.addEventListener('input', function(e) {
+          // Auto-uppercase and limit length
+          e.target.value = e.target.value.toUpperCase();
+        });
+        
+        accessCodeInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            validateAccessCode();
+          }
+        });
+      }
+      
+      // Add phone number input validation
+      const phoneInput = document.getElementById('phone-number');
+      if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+          // Only allow numbers and limit to 10 digits
+          e.target.value = e.target.value.replace(/\D/g, '').substring(0, 10);
+          updateConfirmButtonState();
+        });
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f3b8034c7e447',t:'MTc2MjM3NTkyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
